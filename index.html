@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mapeamento de Perfis — Dom da Areia</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 13px;
+      color: #1a1a1a;
+      background: #f4f4f4;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px 36px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    /* Cabeçalho */
+    .header {
+      border-bottom: 3px solid #1a1a1a;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .header h1 { font-size: 20px; font-weight: 800; }
+    .header .sub { font-size: 11px; color: #888; margin-top: 4px; }
+
+    /* Botão imprimir */
+    .btn-print {
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-print:hover { background: #333; }
+
+    /* Legenda */
+    .legenda {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #555;
+    }
+    .leg { display: flex; align-items: center; gap: 6px; }
+
+    /* Seções */
+    .secao { margin-bottom: 24px; }
+    .secao-titulo {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #888;
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    /* Tabela */
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      background: #1a1a1a;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 9px 12px;
+      text-align: left;
+    }
+    thead th.col-p { text-align: center; width: 13%; }
+
+    tbody tr:nth-child(even) { background: #f9f9f9; }
+    tbody tr:hover { background: #f0f7ff; }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #eee;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    td.func { font-weight: 500; color: #222; }
+    td.nota { font-size: 11px; color: #888; font-style: italic; padding-top: 0; }
+
+    /* Toggle de acesso */
+    td.col-toggle { text-align: center; width: 13%; }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .toggle-btn:hover { transform: scale(1.15); }
+
+    /* Estados */
+    .estado-sim   { background: #dcfce7; border-color: #16a34a; }
+    .estado-ver   { background: #dbeafe; border-color: #2563eb; }
+    .estado-nao   { background: #fee2e2; border-color: #dc2626; }
+    .estado-def   { background: #fef9c3; border-color: #ca8a04; }
+
+    /* Painel de estado */
+    .estado-info {
+      font-size: 11px;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    /* Notas de debate */
+    .nota-box {
+      margin-top: 20px;
+      border: 1.5px dashed #ca8a04;
+      border-radius: 8px;
+      padding: 14px 18px;
+      background: #fffbeb;
+    }
+    .nota-box h3 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+    .nota-box ol { padding-left: 18px; }
+    .nota-box li {
+      font-size: 12px;
+      color: #78350f;
+      margin-bottom: 7px;
+      line-height: 1.5;
+    }
+
+    /* Rodapé */
+    .rodape {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid #ddd;
+      font-size: 11px;
+      color: #aaa;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .container { box-shadow: none; border-radius: 0; padding: 24px 28px; }
+      .btn-print { display: none; }
+      .toggle-btn:hover { transform: none; }
+      tbody tr:hover { background: inherit; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div>
+      <h1>Dom da Areia — Mapeamento de Perfis de Acesso</h1>
+      <div class="sub">Clique nos ícones para alternar o acesso &nbsp;·&nbsp; Depois clique em Imprimir / Salvar PDF</div>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
+  </div>
+
+  <div class="legenda">
+    <div class="leg"><span style="font-size:16px">✅</span> Acesso completo (ver + criar + editar)</div>
+    <div class="leg"><span style="font-size:16px">👁️</span> Somente visualizar</div>
+    <div class="leg"><span style="font-size:16px">❌</span> Sem acesso</div>
+    <div class="leg"><span style="font-size:16px">⭐</span> A definir em reunião</div>
+    <div class="leg" style="margin-left:8px; color:#888; font-style:italic">← clique nos ícones para trocar</div>
+  </div>
+
+  <!-- ─────────────── DASHBOARD ─────────────── -->
+  <div class="secao">
+    <div class="secao-titulo">Dashboard</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:56%">Funcionalidade</th>
+          <th class="col-p">Bar</th>
+          <th class="col-p">Supervisor</th>
+          <th class="col-p">Gerente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="func">Visão geral do dia (resumo financeiro, totais)</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─────────────── BAR ─────────────── -->
+  <div class="secao">
+    <div class="secao-titulo">Bar</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:56%">Funcionalidade</th>
+          <th class="col-p">Bar</th>
+          <th class="col-p">Supervisor</th>
+          <th class="col-p">Gerente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="func">Vendas — abrir / fechar comanda</td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Vendas — venda rápida</td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Vendas — lançar consumo para sócio</td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Vendas — registrar Day Use (via comanda)</td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Produtos — ver catálogo e preços</td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Produtos — criar / editar / excluir</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Compras — registrar entrada de estoque</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Caixa Bar — abrir / fechar</td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Caixa Bar — ver histórico de vendas do dia</td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Caixa Bar — ver custo e lucro por venda</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─────────────── QUADRAS ─────────────── -->
+  <div class="secao">
+    <div class="secao-titulo">Quadras</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:56%">Funcionalidade</th>
+          <th class="col-p">Bar</th>
+          <th class="col-p">Supervisor</th>
+          <th class="col-p">Gerente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="func">Agenda — visualizar horários e aulas</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Reservas — criar / editar / cancelar</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Caixa Quadras — ver movimentação do dia</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Alunos — ver cadastro</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Alunos — matricular novo aluno</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Alunos — editar / inativar cadastro</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Turmas — visualizar turmas e horários</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-ver" onclick="ciclar(this)">👁️</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Turmas — criar / editar / excluir</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Quadras — cadastrar / editar quadras</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Lista de Interesse — ver e gerenciar</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─────────────── FINANCEIRO ─────────────── -->
+  <div class="secao">
+    <div class="secao-titulo">Financeiro</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:56%">Funcionalidade</th>
+          <th class="col-p">Bar</th>
+          <th class="col-p">Supervisor</th>
+          <th class="col-p">Gerente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="func">Caixas — visão consolidada (bar + quadra juntos)</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Despesas — visualizar</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Despesas — cadastrar / editar</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">DRE — demonstrativo de resultado</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Previsões financeiras</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─────────────── RELATÓRIOS E CONFIGURAÇÕES ─────────────── -->
+  <div class="secao">
+    <div class="secao-titulo">Relatórios e Configurações</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:56%">Funcionalidade</th>
+          <th class="col-p">Bar</th>
+          <th class="col-p">Supervisor</th>
+          <th class="col-p">Gerente</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="func">Relatórios — operacionais (vendas, alunos, presença)</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Relatórios — financeiros (receita, margem, lucro)</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-def" onclick="ciclar(this)">⭐</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Configurações — taxas e parâmetros do sistema</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+        <tr>
+          <td class="func">Usuários — criar e editar perfis de acesso</td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-nao" onclick="ciclar(this)">❌</span></td>
+          <td class="col-toggle"><span class="toggle-btn estado-sim" onclick="ciclar(this)">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Nota de debate -->
+  <div class="nota-box">
+    <h3>⭐ Itens marcados como "A definir" — decidir em reunião</h3>
+    <ol>
+      <li><strong>Supervisor edita Produtos?</strong> — Ele pode precisar ajustar preço ou cadastrar produto quando o Gerente não está.</li>
+      <li><strong>Supervisor registra Compras?</strong> — Quando chega mercadoria e o Gerente não está, quem registra a nota de entrada?</li>
+      <li><strong>Supervisor vê custo e lucro no Caixa Bar?</strong> — Ou visualiza apenas o valor de venda, sem ver margem?</li>
+      <li><strong>Supervisor vê Despesas e DRE?</strong> — Esses dados revelam o resultado financeiro completo. Fica só com o Gerente?</li>
+      <li><strong>Supervisor vê Previsões financeiras?</strong> — Mesmo raciocínio do item anterior.</li>
+      <li><strong>Supervisor vê Relatórios?</strong> — Se sim, quais? Apenas operacionais (vendas, alunos) ou também financeiros (lucro, margem)?</li>
+    </ol>
+  </div>
+
+  <div class="rodape">
+    <span>Dom da Areia — Sistema de Gestão</span>
+    <span>Mapeamento de Perfis — rascunho para revisão da equipe</span>
+  </div>
+
+</div>
+
+<script>
+  const ciclos = [
+    { classe: 'estado-sim', icone: '✅' },
+    { classe: 'estado-ver', icone: '👁️' },
+    { classe: 'estado-nao', icone: '❌' },
+    { classe: 'estado-def', icone: '⭐' },
+  ]
+
+  function ciclar(el) {
+    const atual = ciclos.findIndex(c => el.classList.contains(c.classe))
+    const proximo = (atual + 1) % ciclos.length
+    // remove classe atual
+    el.classList.remove(ciclos[atual].classe)
+    // adiciona próxima
+    el.classList.add(ciclos[proximo].classe)
+    el.textContent = ciclos[proximo].icone
+  }
+</script>
+</body>
+</html>
